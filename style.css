@@ -1,0 +1,319 @@
+/* Basic Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f7f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Chatbot Container */
+.chatbot-container {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 450px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 80vh; /* Set a fixed height for the chatbox */
+}
+
+/* Header */
+.chatbot-header {
+    background-color: #000000; /* Codec Primary Color */
+    color: white;
+    padding: 15px;
+    text-align: center;
+    border-bottom: 3px solid #000000;
+}
+
+.header-title {
+    font-size: 1.4em;
+}
+
+.header-subtitle {
+    font-size: 0.85em;
+    opacity: 0.9;
+}
+
+/* Chat Window (Message Display) */
+.chat-window {
+    position: relative; /* needed for watermark pseudo-element */
+    flex-grow: 1; /* Takes up all available space */
+    padding: 15px;
+    overflow-y: auto; /* Enables scrolling for messages */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: transparent;
+}
+
+/* Watermark logo (subtle, non-interactive) */
+.chat-window::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url('/static/assets/logo-removebg-preview.png');
+    background-repeat: no-repeat;
+    background-size: 15% auto;
+    background-position: center 50%;
+    background-attachment: fixed;
+    opacity: 3.08; /* adjust for visibility */
+    pointer-events: none;
+    z-index: 0;
+}
+
+
+/* Typing Indicator */
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+}
+
+.typing-indicator span {
+    height: 8px;
+    width: 8px;
+    float: left;
+    margin: 0 1px;
+    background-color: #9E9EA1;
+    display: block;
+    border-radius: 50%;
+    opacity: 0.4;
+}
+
+.typing-indicator span:nth-of-type(1) {
+    animation: 1s blink infinite 0.3333s;
+}
+
+.typing-indicator span:nth-of-type(2) {
+    animation: 1s blink infinite 0.6666s;
+}
+
+.typing-indicator span:nth-of-type(3) {
+    animation: 1s blink infinite 0.9999s;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 1;
+    }
+}
+
+/* Individual Message Styling */
+.message {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 80%;
+    line-height: 1.5;
+    padding: 0; /* bubble padding moved to <p> */
+    position: relative; /* ensure messages stack above watermark */
+    z-index: 1;
+}
+
+/* Avatar (image) styles for bot and user */
+.bot-icon,
+.user-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.bot-icon img,
+.user-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.bot-icon { background: transparent; }
+.user-icon { background: transparent; }
+
+/* Message bubble (text) */
+.message > p {
+    margin: 0;
+    padding: 10px 15px;
+    border-radius: 18px;
+    max-width: 100%;
+    word-break: break-word;
+}
+
+/* Timestamp (now inline, outside bubble) */
+.message .timestamp {
+    font-size: 0.75rem;
+    color: #000000;
+    opacity: 0.9;
+    margin-left: 4px;
+    white-space: nowrap;
+    align-self: flex-end; /* align to bottom of the message row */
+    margin-top: 6px; /* nudge timestamp slightly down */
+}
+
+.user-message {
+    align-self: flex-end;
+    flex-direction: row; /* normal flow: [timestamp] will be positioned via order */
+}
+.user-message > p {
+    background-color: #007bff;
+    color: #fff;
+    border-top-right-radius: 6px;
+    border-top-left-radius: 18px;
+    border-bottom-left-radius: 18px;
+    border-bottom-right-radius: 18px;
+    margin-right: 8px;
+}
+
+/* Bot message: bubble on the left, timestamp on the RIGHT */
+.bot-message {
+    align-self: flex-start;
+    flex-direction: row; /* render: [bubble] [timestamp] */
+}
+.bot-message > p {
+    background-color: #e9ecef;
+    color: #111;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 18px;
+    border-bottom-left-radius: 18px;
+    border-bottom-right-radius: 18px;
+    margin-left: 8px;
+}
+
+/* Position timestamp to the left for user messages */
+.user-message .timestamp {
+    order: -1;
+    margin-right: 6px;
+    margin-top: 6px; /* ensure ordered user timestamp is also nudged down */
+}
+
+/* Ensure bot icon appears before message bubble */
+.bot-message .bot-icon {
+    order: -1;
+}
+
+/* Ensure user icon comes after the message bubble */
+.user-message .user-icon {
+    order: 2;
+}
+
+/* remove old absolute-position rules that caused timestamp inside bubble */
+.user-message .timestamp,
+.bot-message .timestamp {
+    position: static;
+    top: auto;
+    left: auto;
+    right: auto;
+    transform: none;
+    margin: 6px 6px 0 6px; /* add top margin so timestamps sit lower */
+}
+
+/* Input Form */
+.chat-input-form {
+    display: flex;
+    padding: 15px;
+    border-top: 1px solid #dee2e6;
+}
+
+.chat-input-form input[type="text"] {
+    flex-grow: 1;
+    padding: 10px 15px;
+    border: 1px solid #ced4da;
+    border-radius: 20px 0 0 20px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.chat-input-form input[type="text"]:focus {
+    border-color: #007bff;
+}
+
+/* Replace existing chat-input-form button rules with send-btn styles so icon sits right of text */
+.chat-input-form .send-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: #28a745; /* Green send button */
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 0 20px 20px 0;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+/* Keep hover/disabled behavior */
+.chat-input-form .send-btn:hover { 
+    background-color: #218838; 
+}
+
+.chat-input-form .send-btn:disabled { 
+    background-color: #9bbce8; 
+    cursor: not-allowed; 
+    opacity: 0.9; 
+}
+
+/* Send icon (on the right of text) */
+.send-icon {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* Optional: hide "Send" text on very small screens, leaving only icon */
+@media (max-width: 420px) {
+    .send-text { display: none; }
+}
+
+/* Bot Text Off-topic */
+.botText.off-topic span {
+    background-color: #ff9999;  /* Light red for off-topic responses */
+}
+
+.botText span.warning {
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+}
+
+.botText span.error {
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+}
+
+.botText.warning span {
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+}
+
+/* Footer placed below the chatbox - centered and muted */
+.bot-footer {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #6c757d; /* muted gray */
+    margin: 10px 0 16px; /* separate from chatbox */
+    padding: 4px 8px;
+}
